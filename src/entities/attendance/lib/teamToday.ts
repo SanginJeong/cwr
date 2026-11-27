@@ -19,7 +19,7 @@ const isWeekend = (date: string) => {
 
 /** team_attendance_range(오늘~오늘) 응답의 한 멤버 → 오늘 상태. 판정은 정책 엔진 */
 export const getMemberToday = (
-  member: Pick<TeamMemberAttendance, "userId" | "records" | "policyPeriods" | "hiredOn">,
+  member: Pick<TeamMemberAttendance, "userId" | "records" | "policy" | "policyPeriods" | "hiredOn">,
   today: string,
 ): MemberToday => {
   const work = member.records.find((r) => r.kind === "WORK" && r.date === today) ?? null;

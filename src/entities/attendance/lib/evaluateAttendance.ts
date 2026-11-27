@@ -27,12 +27,13 @@ const addDays = (date: string, n: number) => {
  * 입사일 전은 판정 대상이 아니다 (null). 엔진은 입사일을 모르므로 여기서 거른다
  */
 export const evaluateAttendance = (
-  range: Pick<AttendanceRange, "records" | "policyPeriods" | "hiredOn">,
+  range: Pick<AttendanceRange, "records" | "policy" | "policyPeriods" | "hiredOn">,
   from: string,
   to: string,
   today: string,
 ): DailyEvaluation[] => {
-  const periods = range.policyPeriods;
+  // 20261127000001_policy_periods 전의 서버는 policyPeriods를 주지 않는다. 그때는 예전처럼 지금 정책 하나로
+  const periods = range.policyPeriods ?? [{ ...range.policy, from, policyId: range.policy.id }];
   const evaluations: DailyEvaluation[] = [];
   // 첫 기간 전(규칙이 없는 날)은 판정하지 않는다. 서버가 첫 기간의 from을 조회 시작일로 맞춰 주므로 보통 없다
   for (let date = from; date <= to && (periods.length === 0 || date < periods[0].from); date = addDays(date, 1)) {

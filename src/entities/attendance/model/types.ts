@@ -17,8 +17,11 @@ export interface AttendanceRange {
   hiredOn: string;
   /** 지금 규칙 (머리말, 오늘 판정, 정책 이름 표시) */
   policy: PolicyInfo;
-  /** 조회 기간에 걸친 규칙들, from 오름차순. 첫 기간의 from은 조회 시작일. 지난날은 그때 규칙으로 판정한다 */
-  policyPeriods: PolicyPeriod[];
+  /**
+   * 조회 기간에 걸친 규칙들, from 오름차순. 첫 기간의 from은 조회 시작일. 지난날은 그때 규칙으로 판정한다.
+   * 마이그레이션(20261127000001_policy_periods)을 적용하기 전의 서버는 주지 않는다
+   */
+  policyPeriods?: PolicyPeriod[];
   records: DayRecord[];
   /** 서버의 KST 날짜 "YYYY-MM-DD". 엔진의 기준 날짜로 쓴다 (브라우저 시계를 믿지 않는다) */
   today: string;

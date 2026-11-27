@@ -105,7 +105,7 @@ describe("정책 적용 기간 (ADR-009)", () => {
   });
 
   it("첫 기간 전이나 규칙이 없는 날은 판정하지 않는다 (null)", () => {
-    const late = { ...range, policyPeriods: [{ ...range.policyPeriods[0], from: "2026-06-03" }] };
+    const late = { ...range, policyPeriods: [{ ...range.policyPeriods![0], from: "2026-06-03" }] };
     expect(evaluateAttendance(late, "2026-06-01", "2026-06-03", range.today)).toEqual([
       { date: "2026-06-01", status: null },
       { date: "2026-06-02", status: null },
@@ -114,6 +114,16 @@ describe("정책 적용 기간 (ADR-009)", () => {
     expect(evaluateAttendance({ ...range, policyPeriods: [] }, "2026-06-01", "2026-06-02", range.today)).toEqual([
       { date: "2026-06-01", status: null },
       { date: "2026-06-02", status: null },
+    ]);
+  });
+});
+
+describe("policyPeriods가 없는 응답 (마이그레이션 전 서버)", () => {
+  it("지금 정책 하나로 기간 전체를 판정한다", () => {
+    const legacy = { ...range, policyPeriods: undefined };
+    expect(evaluateAttendance(legacy, "2026-06-01", "2026-06-02", range.today)).toEqual([
+      { date: "2026-06-01", status: "ON_TIME" },
+      { date: "2026-06-02", status: "LATE" },
     ]);
   });
 });

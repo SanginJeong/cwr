@@ -5,6 +5,7 @@ import type { TeamMemberAttendance } from "../model/types";
 const TODAY = "2026-10-06"; // 화요일
 const base = {
   hiredOn: "2026-01-01",
+  policy: { id: 2, name: "9시 고정", isDefault: false, type: "FIXED" as const, workStart: "09:00", graceMinutes: 10 },
   policyPeriods: [{ from: "2026-10-06", policyId: 2, type: "FIXED" as const, workStart: "09:00", graceMinutes: 10 }],
 };
 const member = (userId: number, records: TeamMemberAttendance["records"], extra = {}) => ({
