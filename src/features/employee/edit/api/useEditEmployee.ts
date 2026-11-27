@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { attendanceKeys } from "@/entities/attendance";
 import { employeeKeys } from "@/entities/employee";
 import { getSupabase } from "@/shared/api/supabase/client";
 import { assertAffected, toApiError } from "@/shared/api/supabase/errors";
@@ -70,6 +71,8 @@ export const useUpdateEmployee = () => {
       // 이름이 바뀌면 팀 멤버 목록·내 정보에도 보인다
       queryClient.invalidateQueries({ queryKey: ["groups"] });
       queryClient.invalidateQueries({ queryKey: ["user"] });
+      // 정책 배정이 바뀌면 오늘부터의 판정이 달라진다 (내 근태·팀 근태)
+      queryClient.invalidateQueries({ queryKey: attendanceKeys.all });
     },
   });
 };

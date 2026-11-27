@@ -48,7 +48,7 @@ const setDefaultPolicy = async (id: number) => {
   if (error) throw toApiError(error, "기본 정책을 바꾸지 못했습니다.");
 };
 
-/** 정책이 바뀌면 지난 기록도 새 정책으로 다시 판정되므로 근태 조회도 함께 새로 받는다 (ADR-007) */
+/** 정책이 바뀌면 오늘의 판정과 적용 기간(policyPeriods)이 달라지므로 근태 조회도 함께 새로 받는다 (ADR-009) */
 const usePolicyMutation = <T, R>(fn: (arg: T) => Promise<R>, message: string) => {
   const queryClient = useQueryClient();
   const { success, error } = toastKit();

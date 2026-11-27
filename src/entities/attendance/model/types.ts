@@ -4,12 +4,21 @@ import type { UserRole } from "@/shared/api/types/UserType";
 /** policy_json (supabase/migrations/..._attendance.sql). 엔진의 Policy에 표시용 필드를 더한 모양 */
 export type PolicyInfo = Policy & { id: number; name: string; isDefault: boolean };
 
+/**
+ * policy_period_json. 이 날(from)부터 다음 기간 전날까지 적용된 규칙 (ADR-009).
+ * policyId는 그 규칙을 낳은 정책. 정책이 지워졌으면 null (규칙 내용은 남는다)
+ */
+export type PolicyPeriod = Policy & { from: string; policyId: number | null };
+
 /** attendance_range RPC 응답. records는 엔진 입력 그대로 (KST naive ISO, 승인된 휴가만 LEAVE) */
 export interface AttendanceRange {
   userId: number;
   /** 입사일 "YYYY-MM-DD". 이전 날짜는 판정하지 않는다 */
   hiredOn: string;
+  /** 지금 규칙 (머리말, 오늘 판정, 정책 이름 표시) */
   policy: PolicyInfo;
+  /** 조회 기간에 걸친 규칙들, from 오름차순. 첫 기간의 from은 조회 시작일. 지난날은 그때 규칙으로 판정한다 */
+  policyPeriods: PolicyPeriod[];
   records: DayRecord[];
   /** 서버의 KST 날짜 "YYYY-MM-DD". 엔진의 기준 날짜로 쓴다 (브라우저 시계를 믿지 않는다) */
   today: string;

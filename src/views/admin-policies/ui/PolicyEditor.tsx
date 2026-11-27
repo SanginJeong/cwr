@@ -182,6 +182,11 @@ const PolicyEditor = ({ policy, otherNames, onSaved, onDeleted }: PolicyEditorPr
       )}
 
       {"error" in built && <p className="text-md-regular text-status-danger">{built.error}</p>}
+      {policy && (
+        <p className="text-sm-regular text-text-default">
+          저장하면 이 정책을 쓰는 직원에게 오늘부터 적용돼요. 어제까지의 판정은 그대로예요.
+        </p>
+      )}
 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex gap-2">

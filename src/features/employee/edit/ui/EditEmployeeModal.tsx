@@ -94,6 +94,7 @@ const EditEmployeeModal = ({ employee, onClose, teams, policies, isMe }: EditEmp
                 </option>
               ))}
           </select>
+          <span className="text-xs-regular text-text-default">오늘부터 적용돼요. 어제까지의 판정은 그대로예요.</span>
         </label>
 
         <BaseButton variant="solid" size="large" onClick={save} disabled={isPending || !nickname.trim() || !hiredOn}>
