@@ -70,13 +70,14 @@ test("X2 팀장과 인사담당자가 같은 신청을 동시에 처리하면 �
   ).toContainText(leaderWon ? "승인됨" : "반려됨");
 });
 
-test("X3 인사담당자가 정책을 바꾸면 직원 화면의 판정이 다시 계산된다", async ({ browser }) => {
+test("X3 인사담당자가 정책을 바꾸면 직원 화면에 오늘부터 적용되고 지난 판정은 그대로", async ({ browser }) => {
   test.skip(!hasPastWeekdayThisMonth(), "이번 달에 판정할 지난 평일이 없다 (매월 첫 평일)");
   const employee = await openAs(browser, "employee");
   await employee.goto("/attendance");
   const before = await readSummary(employee);
 
-  // 코어타임 → 자율 출퇴근(기본 정책). 자율은 출근 기록만 있으면 정상이라 지각이 모두 정상이 된다
+  // 코어타임 → 자율 출퇴근(기본 정책). 자율은 출근 기록만 있으면 정상이다.
+  // 예전에는 지난 지각까지 모두 정상으로 다시 판정됐다. 이제 바뀐 정책은 오늘부터만 적용된다 (ADR-009)
   const hr = await openAs(browser, "hr");
   await hr.goto("/admin/members");
   await hr.getByLabel("이름 및 이메일 검색").fill("박지민");
@@ -91,7 +92,11 @@ test("X3 인사담당자가 정책을 바꾸면 직원 화면의 판정이 다�
   // E7 회귀: 정책 이름이 유형 이름과 같으면("자율 출퇴근") 한 번만 쓴다
   await expect(employee.getByText(/^근태 정책:/)).toHaveText("근태 정책: 자율 출퇴근");
   const after = await readSummary(employee);
-  expect(after).toEqual({ ...before, 정상: before.정상 + before.지각, 지각: 0 });
+  // 오늘 이미 지각으로 출근했다면 그 하루만 정상으로 바뀔 수 있다. 결근·휴가는 정책과 무관하다
+  const todayShift = before.지각 - after.지각;
+  expect(todayShift).toBeGreaterThanOrEqual(0);
+  expect(todayShift).toBeLessThanOrEqual(1);
+  expect(after).toEqual({ ...before, 정상: before.정상 + todayShift, 지각: before.지각 - todayShift });
 });
 
 test("X4 인사담당자가 팀원을 제외하면 팀장 화면에서 빠진다", { tag: "@p2" }, async ({ browser }) => {
