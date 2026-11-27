@@ -1,5 +1,13 @@
 import { getAdminSupabase } from "../../src/shared/api/supabase/admin";
-import { SEED_PEOPLE, SEED_POLICIES, SEED_TASK_LISTS, SEED_TEAMS, seedEmail, type SeedPolicyKey } from "./data";
+import {
+  SEED_EMAIL_DOMAIN,
+  SEED_PEOPLE,
+  SEED_POLICIES,
+  SEED_TASK_LISTS,
+  SEED_TEAMS,
+  seedEmail,
+  type SeedPolicyKey,
+} from "./data";
 import { addDays, generateSeedAttendance, hiredOnOf, policyOf } from "./generate";
 
 type Admin = ReturnType<typeof getAdminSupabase>;
@@ -150,6 +158,22 @@ export const seedTestData = async () => {
 
   const policyIds = await ensurePolicies(admin);
   const teamIds = await ensureTeams(admin);
+  // 정책 적용 기간: 테스트가 바꾼 정책 이력을 지운다. 아래 ensureUsers의 정책 배정이 트리거로
+  // "처음부터 이 정책" 한 줄을 다시 남긴다 (ADR-009). 지우지 않으면 지난 테스트의 정책이 그날의 판정에 남는다
+  const seedProfiles = required(
+    await admin.from("profiles").select("id").like("email", `%@${SEED_EMAIL_DOMAIN}`),
+    "시드 프로필 조회",
+  );
+  must(
+    await admin
+      .from("policy_periods")
+      .delete()
+      .in(
+        "user_id",
+        seedProfiles.map((p) => p.id),
+      ),
+    "정책 적용 기간 정리",
+  );
   const profileIds = await ensureUsers(admin, today, policyIds);
   const userIds = [...profileIds.values()];
   const groupIds = [...teamIds.values()];

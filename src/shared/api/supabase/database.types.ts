@@ -326,6 +326,60 @@ export type Database = {
         }
         Relationships: []
       }
+      policy_periods: {
+        Row: {
+          core_end: string | null
+          core_start: string | null
+          created_at: string
+          effective_from: string
+          grace_minutes: number | null
+          id: number
+          policy_id: number | null
+          type: string
+          user_id: number
+          work_start: string | null
+        }
+        Insert: {
+          core_end?: string | null
+          core_start?: string | null
+          created_at?: string
+          effective_from: string
+          grace_minutes?: number | null
+          id?: never
+          policy_id?: number | null
+          type: string
+          user_id: number
+          work_start?: string | null
+        }
+        Update: {
+          core_end?: string | null
+          core_start?: string | null
+          created_at?: string
+          effective_from?: string
+          grace_minutes?: number | null
+          id?: never
+          policy_id?: number | null
+          type?: string
+          user_id?: number
+          work_start?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "policy_periods_policy_id_fkey"
+            columns: ["policy_id"]
+            isOneToOne: false
+            referencedRelation: "policies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "policy_periods_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           auth_id: string

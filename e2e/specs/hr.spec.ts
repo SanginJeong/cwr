@@ -82,8 +82,10 @@ test("H7 인사담당자의 휴가 승인은 회사 전체", async ({ page }) =>
   }
 });
 
-test("H2 정책을 바꾸면 같은 기록이 다시 판정된다", async ({ page }) => {
-  // 05:00 고정·유예 0분이면 이번 달 출근은 모두 지각이다 (판정을 저장하지 않으므로 지난 기록도)
+test("H2 정책을 바꾸면 오늘부터 적용되고 지난 판정은 그대로", async ({ page }) => {
+  // 05:00 고정·유예 0분이면 출근은 모두 지각이다. 예전에는 지난 기록까지 다시 판정돼 이번 달 정상이 0이 됐다.
+  // 이제 바뀐 규칙은 오늘부터만 적용된다 (ADR-009). 오늘 이미 출근했다면 그 하루만 정상 → 지각으로 바뀔 수 있다
+  const countOf = (text: string, label: string) => Number(text.match(new RegExp(`${label} (\\d+)`))?.[1] ?? 0);
   const policyName = `E2E 05시 고정 ${Date.now()}`;
   await page.goto("/admin/policies");
   await page.getByRole("button", { name: "새 정책" }).click();
@@ -98,18 +100,23 @@ test("H2 정책을 바꾸면 같은 기록이 다시 판정된다", async ({ pag
   await page.getByLabel("이름 및 이메일 검색").fill("박지민");
   const row = page.getByRole("row").filter({ hasText: "employee@coworkers.test" });
   await expect(row).toBeVisible();
+  const before = await row.innerText();
 
   await page.getByRole("button", { name: "박지민 메뉴" }).click();
   await page.getByRole("button", { name: "정보 수정" }).click();
   const dialog = page.getByRole("dialog");
+  await expect(dialog.getByText("오늘부터 적용돼요. 어제까지의 판정은 그대로예요.")).toBeVisible();
   await dialog.getByLabel("근태 정책").selectOption({ label: policyName });
   await dialog.getByRole("button", { name: "저장하기" }).click();
   await expect(toast(page, "정보를 저장했어요")).toBeVisible();
 
   await expect(row).toContainText(policyName);
-  await expect(row).not.toContainText("정상");
+  const after = await row.innerText();
   // 이번 달에 지난 평일이 있어야 판정할 기록이 있다 (매월 첫 평일에는 "기록 없음")
-  if (hasPastWeekdayThisMonth()) await expect(row).toContainText("지각");
+  if (hasPastWeekdayThisMonth()) {
+    expect(countOf(after, "정상")).toBeGreaterThanOrEqual(countOf(before, "정상") - 1);
+    expect(countOf(after, "지각")).toBeLessThanOrEqual(countOf(before, "지각") + 1);
+  }
 });
 
 test("H3 기본 정책을 바꾸면 적용 인원이 다시 계산된다", async ({ page }) => {
